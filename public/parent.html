@@ -4,15 +4,32 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Nova's Quest — Parent Portal</title>
+<meta name="theme-color" content="#F4F0E8" />
 <script>
-// Applied before first paint so a saved dark-mode choice never flashes
-// light first — reads the same key the theme toggle writes, below.
+// Applied before first paint so the page never flashes the wrong theme.
+// A saved choice (the same novaTheme key the theme toggle writes) wins;
+// with no saved choice, follow the system's prefers-color-scheme. The
+// theme-color meta follows the data-theme attribute, including later
+// toggle clicks.
 (function() {
+  var root = document.documentElement;
+  var theme = 'light';
   try {
-    if (localStorage.getItem('novaTheme') === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
+    var saved = localStorage.getItem('novaTheme');
+    if (saved === 'dark' || saved === 'light') {
+      theme = saved;
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      theme = 'dark';
     }
-  } catch (e) { /* private mode etc. — default to light */ }
+  } catch (e) { /* private mode etc. — fall back to light */ }
+  if (theme === 'dark') root.setAttribute('data-theme', 'dark');
+
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function syncMeta() {
+    if (meta) meta.setAttribute('content', root.getAttribute('data-theme') === 'dark' ? '#141516' : '#F4F0E8');
+  }
+  syncMeta();
+  if (window.MutationObserver) new MutationObserver(syncMeta).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
