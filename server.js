@@ -13,6 +13,7 @@ const { validatePlotOnGraphArgs, DESMOS_COLOR_NAMES } = require('./graph-tools')
 const { isCorrectAnswer, gradeQuizAnswers, hasAnsweredQuestion } = require('./quiz-grading');
 const { BOSSES } = require('./bosses');
 const { mountPractice, PRACTICE_SCHEMA_SQL } = require('./practice/routes');
+const { mountSkilltree } = require('./skilltree/routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -1732,6 +1733,8 @@ const practice = mountPractice(app, {
   curriculum: CURRICULUM
 });
 
+const skilltree = mountSkilltree(app, { pool, requireAuth, curriculum: CURRICULUM });
+
 // ---------------------------------------------------------------------------
 // Tutor route
 // ---------------------------------------------------------------------------
@@ -1819,6 +1822,32 @@ app.post('/api/tutor', requireAuth, async (req, res) => {
     }
 
     return res.json({ reply, subject_level: newLevel });
+  }
+
+  // ── Developer bypass — "skill up" ───────────────────────────────────
+  // Testing tool for the skill tree: masters every currently available
+  // concept with synthetic 'dev' practice attempts. No LLM call, no XP.
+  if (!isAutoTrigger && skilltree.isSkillUpCommand(userMsg.content)) {
+    let reply;
+    try {
+      reply = await skilltree.skillUp(userId);
+    } catch (err) {
+      console.error('Skill up bypass failed:', err);
+      return res.status(500).json({ error: 'Skill up failed.' });
+    }
+    try {
+      await pool.query(
+        'INSERT INTO messages (user_id, conversation_id, role, content) VALUES ($1, $2, $3, $4)',
+        [userId, conversationId, 'user', userMsg.content]
+      );
+      await pool.query(
+        'INSERT INTO messages (user_id, conversation_id, role, content) VALUES ($1, $2, $3, $4)',
+        [userId, conversationId, 'assistant', reply]
+      );
+    } catch (err) {
+      console.error('Failed to save skill-up messages:', err);
+    }
+    return res.json({ reply, skilltree_changed: true });
   }
 
   // ── Developer bypass — "quiz me now" ────────────────────────────────
