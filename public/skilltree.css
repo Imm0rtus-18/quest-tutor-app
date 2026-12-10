@@ -5,9 +5,9 @@
    the few skill-tree-only colors are defined here for both themes. */
 
 .st-overlay{
-  --st-mastered:#3a8f46;
+  --st-mastered:var(--success);
   --st-mastered-ink:#FAF6EF;
-  --st-progress:#e0a526;
+  --st-progress:var(--warning);
   --st-edge:#8c8273;
   --st-edge-cross:#b3a994;
   --st-locked:#cfc6b4;
@@ -17,9 +17,9 @@
   background-color:var(--st-field);color:var(--text);font-family:var(--font-pixel-body);
 }
 :root[data-theme="dark"] .st-overlay{
-  --st-mastered:#4fb35d;
+  --st-mastered:var(--success);
   --st-mastered-ink:#10140f;
-  --st-progress:#e8b84a;
+  --st-progress:var(--warning);
   --st-edge:#6f6a60;
   --st-edge-cross:#57534b;
   --st-locked:#3a3c41;
