@@ -14,7 +14,7 @@
   --st-field:#e8e0cf;
   --st-grid:rgba(26,26,26,0.06);
   position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
-  background-color:var(--st-field);color:var(--text);font-family:var(--font-body);
+  background-color:var(--st-field);color:var(--text);font-family:var(--font-pixel-body);
 }
 :root[data-theme="dark"] .st-overlay{
   --st-mastered:#4fb35d;

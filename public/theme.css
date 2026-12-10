@@ -36,6 +36,17 @@
   --danger-text:#B8281D;
   --focus:#1F5FBF;
 
+  /* ── Fonts ──
+     --font-pixel: brand, headings, buttons, tabs, short labels.
+     --font-pixel-body: the pixel font body text uses today (Silkscreen).
+     --font-body: readable font for chat, descriptions, forms (Atkinson
+       Hyperlegible, SIL Open Font License 1.1). Loaded but not applied yet. */
+  --font-pixel:'Press Start 2P', system-ui, sans-serif;
+  --font-pixel-body:'Silkscreen', system-ui, sans-serif;
+  --font-body:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display:var(--font-pixel);
+  --font-mono:'Silkscreen', monospace;
+
   /* ── Scales ── */
   --space-1:4px;
   --space-2:8px;

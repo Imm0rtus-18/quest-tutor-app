@@ -1,16 +1,10 @@
-  /* Colors, shadows and radius now come from theme.css (semantic tokens
-     plus aliases for these older names). */
-  :root{
-    --font-display:'Press Start 2P', system-ui, sans-serif;
-    --font-body:'Silkscreen', system-ui, sans-serif;
-    --font-mono:'Silkscreen', monospace;
-  }
+  /* Colors, shadows, radius and font variables come from theme.css. */
 
 
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;min-height:100%;}
   body{
-    font-family:var(--font-body);
+    font-family:var(--font-pixel-body);
     color:var(--text);
     background-color:var(--bg);
     min-height:100vh;
@@ -49,10 +43,10 @@
     text-transform:uppercase;color:var(--accent);margin:0 0 10px;
   }
   .page-title{font-family:var(--font-display);font-weight:400;font-size:24px;margin:0 0 10px;line-height:1.4;}
-  .page-subtitle{color:var(--text-muted);font-family:var(--font-body);font-size:15px;margin:0 0 26px;line-height:1.6;}
+  .page-subtitle{color:var(--text-muted);font-family:var(--font-pixel-body);font-size:15px;margin:0 0 26px;line-height:1.6;}
 
   .status-note{
-    font-family:var(--font-body);font-size:14px;color:var(--text-muted);min-height:18px;margin:0 0 18px;
+    font-family:var(--font-pixel-body);font-size:14px;color:var(--text-muted);min-height:18px;margin:0 0 18px;
   }
   .status-note.error{color:var(--error);}
 
@@ -73,7 +67,7 @@
   }
   .student-card-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
   .student-name{font-family:var(--font-display);font-weight:400;font-size:13px;margin:0;}
-  .student-streak{margin-left:auto;font-family:var(--font-body);font-size:14px;font-weight:400;}
+  .student-streak{margin-left:auto;font-family:var(--font-pixel-body);font-size:14px;font-weight:400;}
   .student-streak strong{font-family:var(--font-display);font-size:11px;color:var(--accent);}
   .student-stats{display:flex;gap:14px;flex-wrap:wrap;}
   .stat-block{
@@ -85,12 +79,12 @@
     text-transform:uppercase;color:var(--text-muted);margin:0 0 6px;
   }
   .stat-value{font-family:var(--font-display);font-weight:400;font-size:18px;margin:0;color:var(--accent);}
-  .stat-sub{font-family:var(--font-body);font-size:12px;color:var(--text-muted);margin:4px 0 0;}
+  .stat-sub{font-family:var(--font-pixel-body);font-size:12px;color:var(--text-muted);margin:4px 0 0;}
   .subject-dot{width:9px;height:9px;display:inline-block;margin-right:6px;border:2px solid var(--border);}
   .subject-dot.math{background:var(--accent);}
   .subject-dot.reading{background:var(--muted);}
   .subject-dot.science{background:var(--muted);}
-  .subject-row{font-family:var(--font-body);font-size:14px;margin:5px 0;display:flex;align-items:center;}
+  .subject-row{font-family:var(--font-pixel-body);font-size:14px;margin:5px 0;display:flex;align-items:center;}
   .subject-row strong{margin-left:auto;font-family:var(--font-display);font-size:10px;font-weight:400;color:var(--text-muted);}
 
   .pending-list{display:flex;flex-direction:column;gap:16px;}
@@ -114,11 +108,11 @@
     background:var(--accent-soft);color:var(--accent);
     border:2px solid var(--accent);padding:4px 10px;
   }
-  .pending-student{font-family:var(--font-body);font-size:14px;font-weight:400;}
+  .pending-student{font-family:var(--font-pixel-body);font-size:14px;font-weight:400;}
   .pending-date{font-family:var(--font-display);font-size:8px;color:var(--text-muted);}
-  .pending-note{font-family:var(--font-body);font-size:15px;line-height:1.6;margin:0 0 12px;}
+  .pending-note{font-family:var(--font-pixel-body);font-size:15px;line-height:1.6;margin:0 0 12px;}
   .pending-link{
-    font-family:var(--font-body);font-size:14px;color:var(--accent);word-break:break-all;text-decoration:none;
+    font-family:var(--font-pixel-body);font-size:14px;color:var(--accent);word-break:break-all;text-decoration:none;
   }
   .pending-link:hover{text-decoration:underline;}
   .pending-actions{display:flex;gap:10px;margin-top:14px;}
@@ -141,7 +135,7 @@
     padding:48px 24px;text-align:center;
   }
   .empty-title{font-family:var(--font-display);font-weight:400;font-size:13px;margin:0 0 10px;}
-  .empty-copy{color:var(--text-muted);font-family:var(--font-body);font-size:15px;margin:0;}
+  .empty-copy{color:var(--text-muted);font-family:var(--font-pixel-body);font-size:15px;margin:0;}
 
   .auth-wall{
     background:var(--bg-panel);border:3px solid var(--border);box-shadow:var(--shadow);

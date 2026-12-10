@@ -4,7 +4,7 @@
 
 .pr-overlay{
   position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
-  background-color:var(--bg);color:var(--text);font-family:var(--font-body);
+  background-color:var(--bg);color:var(--text);font-family:var(--font-pixel-body);
 }
 .pr-overlay[hidden]{display:none;}
 
@@ -35,7 +35,7 @@
 .pr-label{font-family:var(--font-display);font-size:9px;color:var(--text-muted);}
 .pr-select,.pr-input{
   width:100%;background:var(--bg-panel-alt);color:var(--text);border:3px solid var(--border);
-  padding:10px 12px;font-family:var(--font-body);font-size:15px;border-radius:0;
+  padding:10px 12px;font-family:var(--font-pixel-body);font-size:15px;border-radius:0;
 }
 .pr-select:focus,.pr-input:focus{border-color:var(--accent);outline:none;}
 .pr-mode{display:flex;gap:4px;border:0;padding:0;margin:0;}
@@ -55,7 +55,7 @@
 .pr-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;}
 .pr-option,.pr-btn{
   background:var(--bg-panel-alt);color:var(--text);border:3px solid var(--border);box-shadow:var(--shadow-xs);
-  font-family:var(--font-body);font-size:16px;padding:12px 14px;cursor:pointer;text-align:left;
+  font-family:var(--font-pixel-body);font-size:16px;padding:12px 14px;cursor:pointer;text-align:left;
   transition:transform 0.08s, box-shadow 0.08s;
 }
 .pr-option:hover:not(:disabled),.pr-btn:hover:not(:disabled){background:var(--bg-panel);}
@@ -94,7 +94,7 @@
 .pr-line{
   display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;
   background:var(--bg-panel-alt);color:var(--text);border:3px solid var(--border);
-  font-family:var(--font-body);font-size:17px;padding:10px 12px;cursor:pointer;
+  font-family:var(--font-pixel-body);font-size:17px;padding:10px 12px;cursor:pointer;
 }
 .pr-line:disabled{cursor:default;}
 .pr-line .pr-num{font-family:var(--font-display);font-size:9px;color:var(--text-muted);min-width:28px;}
