@@ -30,7 +30,7 @@
   /* ── Status ── */
   --success:#2F7D3A;
   --success-text:#23652D;
-  --warning:#E0A526;
+  --warning:#A06A00;       /* darkened from #E0A526 to reach 3:1 as a UI fill */
   --warning-text:#7A5200;
   --danger:#D8362A;
   --danger-text:#B8281D;
