@@ -14,6 +14,10 @@ const { isCorrectAnswer, gradeQuizAnswers, hasAnsweredQuestion } = require('./qu
 const { BOSSES } = require('./bosses');
 const { mountPractice, PRACTICE_SCHEMA_SQL } = require('./practice/routes');
 const { mountSkilltree } = require('./skilltree/routes');
+const {
+  TEACH_TRIGGER, SKILLTREE_SCHEMA_SQL, TEACH_CONCEPT_INSTRUCTION,
+  conceptForConversation, buildConceptFocusNote, toolsWithoutLessonProgress, teachRejection
+} = require('./skilltree/teach');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -207,6 +211,7 @@ async function initDb() {
     ALTER TABLE wishlist_items ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'approved';
   `);
   await pool.query(PRACTICE_SCHEMA_SQL);
+  await pool.query(SKILLTREE_SCHEMA_SQL);
 }
 
 // XP cap per level — must stay in sync with the same formula in the frontend.
@@ -1757,7 +1762,9 @@ app.post('/api/tutor', requireAuth, async (req, res) => {
   // Auto-triggers ('start_lesson' right after the welcome message,
   // 'idle_continue' after a quiet spell) carry no new real user text — the
   // client sends its existing conversation as context and this flag instead.
-  const AUTO_TRIGGERS = new Set(['start_lesson', 'idle_continue']);
+  // 'teach_concept' (skill tree's "Ask Nova to teach this") is one too:
+  // it needs the same synthetic trailing user turn and earns no XP.
+  const AUTO_TRIGGERS = new Set(['start_lesson', 'idle_continue', TEACH_TRIGGER]);
   const isAutoTrigger = AUTO_TRIGGERS.has(trigger);
 
   if (!Array.isArray(messages) || (!isAutoTrigger && messages.length === 0)) {
@@ -1774,12 +1781,41 @@ app.post('/api/tutor', requireAuth, async (req, res) => {
   // otherwise a client could pass another user's conversation_id and have
   // their message inserted into someone else's thread.
   const { rows: convCheckRows } = await pool.query(
-    'SELECT id FROM conversations WHERE id = $1 AND user_id = $2',
+    'SELECT id, concept_id FROM conversations WHERE id = $1 AND user_id = $2',
     [conversationId, userId]
   );
   if (!convCheckRows.length) {
     return res.status(404).json({ error: 'Conversation not found.' });
   }
+
+  // ── Skill tree: concept conversations ──────────────────────────────
+  // A conversation tied to one concept (started by "Ask Nova to teach
+  // this") teaches just that concept and never moves chapter progress.
+  // teach_concept ties a brand-new, still-empty conversation (created by
+  // the normal POST /api/conversations) to the concept; the server checks
+  // the concept is unlocked for this student itself.
+  let conceptFocus = conceptForConversation(convCheckRows[0].concept_id);
+  let conceptConversation = null;
+  if (trigger === TEACH_TRIGGER) {
+    const status = await skilltree.conceptStatus(userId, req.body.concept_id);
+    const rejection = teachRejection(status);
+    if (rejection) return res.status(rejection.status).json({ error: rejection.error });
+    if (!conceptFocus) {
+      const { rows: tagged } = await pool.query(
+        `UPDATE conversations SET concept_id = $1, title = $2
+          WHERE id = $3 AND user_id = $4 AND concept_id IS NULL
+            AND NOT EXISTS (SELECT 1 FROM messages WHERE conversation_id = $3)
+          RETURNING id, title`,
+        [status.id, status.title, conversationId, userId]
+      );
+      if (!tagged.length) return res.status(409).json({ error: 'Start a fresh conversation to learn a new skill.' });
+      conceptConversation = tagged[0];
+    } else if (conceptFocus.id !== status.id) {
+      return res.status(409).json({ error: 'This conversation is already about a different skill.' });
+    }
+    conceptFocus = conceptForConversation(status.id);
+  }
+  const tutorTools = conceptFocus ? toolsWithoutLessonProgress(TUTOR_TOOLS) : TUTOR_TOOLS;
 
   const userMsg = isAutoTrigger ? null : messages[messages.length - 1];
 
@@ -1911,12 +1947,19 @@ app.post('/api/tutor', requireAuth, async (req, res) => {
   const topics = CURRICULUM[subjectLevel] || [];
   const currentTopic = topics[currentTopicIndex] || null;
 
-  let systemPrompt = (SYSTEM_PROMPTS[subjectLevel] || SYSTEM_PROMPTS.algebra1) + buildLessonFocusNote(currentTopic);
-  systemPrompt += await buildRemediationNote(userId, currentTopic);
+  let systemPrompt = SYSTEM_PROMPTS[subjectLevel] || SYSTEM_PROMPTS.algebra1;
+  if (conceptFocus) {
+    systemPrompt += buildConceptFocusNote(conceptFocus);
+  } else {
+    systemPrompt += buildLessonFocusNote(currentTopic);
+    systemPrompt += await buildRemediationNote(userId, currentTopic);
+  }
   if (!isAutoTrigger) {
     systemPrompt += buildGraphStateNote(graph_state);
   }
-  if (trigger === 'start_lesson') {
+  if (trigger === TEACH_TRIGGER) {
+    systemPrompt += `\n\n${TEACH_CONCEPT_INSTRUCTION}`;
+  } else if (trigger === 'start_lesson') {
     systemPrompt += `\n\n${START_LESSON_INSTRUCTION}`;
   } else if (trigger === 'idle_continue' && final === true) {
     // 3rd/final consecutive idle_continue — the frontend stops auto-nudging
@@ -1966,7 +2009,7 @@ app.post('/api/tutor', requireAuth, async (req, res) => {
     };
 
     let { response, data } = await callGeminiWithFallback(
-      systemPrompt, contextMessages, onFallbackWarn, TUTOR_TOOLS
+      systemPrompt, contextMessages, onFallbackWarn, tutorTools
     );
 
     if (!response.ok && isModelUnavailableError(data)) {
@@ -2020,7 +2063,7 @@ app.post('/api/tutor', requireAuth, async (req, res) => {
             };
           }
           result = video || { found: false };
-        } else if (fc.name === 'adjust_lesson_progress') {
+        } else if (fc.name === 'adjust_lesson_progress' && !conceptFocus) {
           topicAdjustment = await applyLessonProgressAdjustment(
             userId, subjectLevel, currentTopicIndex, fc.args && fc.args.direction
           );
@@ -2050,10 +2093,10 @@ app.post('/api/tutor', requireAuth, async (req, res) => {
         { role: 'user', parts: functionResponseParts }
       ];
 
-      let followUp = await callGeminiRaw(PRIMARY_MODEL, systemPrompt, followUpContents, TUTOR_TOOLS);
+      let followUp = await callGeminiRaw(PRIMARY_MODEL, systemPrompt, followUpContents, tutorTools);
       if (!followUp.response.ok && isModelUnavailableError(followUp.data)) {
         onFallbackWarn(followUp.data);
-        followUp = await callGeminiRaw(FALLBACK_MODEL, systemPrompt, followUpContents, TUTOR_TOOLS);
+        followUp = await callGeminiRaw(FALLBACK_MODEL, systemPrompt, followUpContents, tutorTools);
       }
 
       if (followUp.response.ok) {
@@ -2088,7 +2131,7 @@ app.post('/api/tutor', requireAuth, async (req, res) => {
       console.error('Failed to save assistant message or update XP:', err);
     }
 
-    res.json({ reply: text, progress, resource, topic_adjustment: topicAdjustment, graph });
+    res.json({ reply: text, progress, resource, topic_adjustment: topicAdjustment, graph, concept_conversation: conceptConversation });
   } catch (err) {
     console.error('Tutor request failed:', err);
     res.status(502).json({ error: 'Could not reach the tutor service. Please try again.' });

@@ -4,7 +4,8 @@
 // called from the explicit "Why did I miss it?"-style buttons.
 //
 // Builds its own full-screen overlay on first open, so index.html only
-// needs a button that calls window.Practice.open().
+// needs a button that calls window.Practice.open(). open({ conceptId })
+// starts Quick practice on that concept (used by the skill tree).
 (function () {
   'use strict';
 
@@ -113,12 +114,22 @@
     if (live) { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 30); }
   }
 
-  async function open() {
+  async function open(opts) {
+    state.requestedConcept = (opts && opts.conceptId) || null;
     opener = document.activeElement;
     if (!root) build();
     root.hidden = false;
     document.getElementById('pr-tab-quick').focus();
     selectTab('quick');
+    if (state.requestedConcept && quickBuilt) applyRequestedConcept();
+  }
+
+  // Quick practice already built: switch its concept picker over.
+  function applyRequestedConcept() {
+    const sel = document.getElementById('pr-quick-concept');
+    if (!sel || !conceptInfo(state.requestedConcept)) return;
+    sel.value = state.requestedConcept;
+    sel.dispatchEvent(new Event('change'));
   }
 
   function close() {
@@ -175,7 +186,8 @@
     quickBuilt = true;
     panel.textContent = '';
 
-    const select = conceptSelect('pr-quick-concept', defaultConcept());
+    const requested = state.requestedConcept && conceptInfo(state.requestedConcept) ? state.requestedConcept : null;
+    const select = conceptSelect('pr-quick-concept', requested || defaultConcept());
     const modeMc = el('input', { type: 'radio', name: 'pr-quick-mode', value: 'mc', checked: true });
     const modeTyped = el('input', { type: 'radio', name: 'pr-quick-mode', value: 'typed' });
     const syncMode = () => {

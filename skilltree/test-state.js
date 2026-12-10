@@ -3,6 +3,7 @@
 const { scanMastery, isAvailable, pickRecommended, countDescendants, collectAttempts, buildTree, UNLOCK_RULE } = require('./state');
 const { CONCEPTS } = require('../concepts');
 const { HUBS, HUB_OF_CHAPTER } = require('../hubs');
+const { FLAVOR } = require('./flavor');
 
 const rows = [];
 let failed = 0;
@@ -98,6 +99,12 @@ check('tree', 'geometry student: all available', geo.concepts.filter((n) => n.av
 const withProgress = buildTree({ concepts: CONCEPTS, hubs: HUBS, hubOfChapter: HUB_OF_CHAPTER, attemptsByConcept: { 'adding-signed-numbers': H('C C C') }, subjectLevel: 'algebra1', currentChapterId: 'algebra1-01' });
 const asn = withProgress.concepts.find((n) => n.id === 'adding-signed-numbers');
 check('tree', 'mastered shown even while locked', { state: asn.state, available: asn.available }, { state: 'mastered', available: false });
+
+// ── Flavor text (cosmetic) ───────────────────────────────────────────────
+check('flavor', 'every concept has a codename and perk', CONCEPTS.filter((c) => !FLAVOR[c.id]).map((c) => c.id), []);
+check('flavor', 'no flavor for unknown ids', Object.keys(FLAVOR).filter((id) => !CONCEPTS.some((c) => c.id === id)), []);
+check('flavor', 'codenames <= 24 chars', Object.entries(FLAVOR).filter(([, f]) => f[0].length > 24).map(([id]) => id), []);
+check('flavor', 'perks <= 60 chars', Object.entries(FLAVOR).filter(([, f]) => f[1].length > 60).map(([id]) => id), []);
 
 console.table(rows);
 console.log(`${rows.length - failed}/${rows.length} passed`);

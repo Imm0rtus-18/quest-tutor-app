@@ -16,7 +16,10 @@
   let zoom = null;
   let svgSel = null;
   let selectedId = null;
-  const hooks = { onCampaign: null, onSelect: null };
+  // onCampaign(): open the island map. onPractice(conceptId), onTeach(concept):
+  // drawer actions. celebrate(anchorEl, message), onUnlock(): reuse the app's
+  // confetti/jingle helpers. storageKey: localStorage key for last-seen states.
+  const hooks = { onCampaign: null, onPractice: null, onTeach: null, celebrate: null, onUnlock: null, storageKey: null };
 
   const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -84,7 +87,7 @@
     });
     root.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (selectedId && hooks.onEscape && hooks.onEscape()) return;
+        if (closeDrawer()) return;
         close();
       }
     });
@@ -104,7 +107,7 @@
       if (!res.ok) throw new Error(body.error || 'Could not load the skill tree.');
       data = body;
       render();
-      if (hooks.afterRender) hooks.afterRender(data);
+      animateChanges();
     } catch (err) {
       stage.textContent = '';
       stage.appendChild(el('p', { class: 'st-loading' }, err.message || 'Could not load the skill tree.'));
@@ -115,6 +118,7 @@
     if (!root || root.hidden) return;
     root.hidden = true;
     hideTip();
+    closeDrawer({ keepFocus: true });
     if (hooks.onClose) hooks.onClose();
     if (!(opts && opts.keepFocus) && opener && opener.focus) opener.focus();
   }
@@ -216,7 +220,9 @@
     }
     for (const g of layout.ghosts) drawGhost(nodeLayer, g, R);
 
-    stage.append(buildControls(), buildLegend(), el('div', { class: 'st-tip', id: 'st-tip', hidden: true, role: 'tooltip' }));
+    stage.append(buildControls(), buildLegend(), el('div', { class: 'st-tip', id: 'st-tip', hidden: true, role: 'tooltip' }),
+      el('aside', { class: 'st-drawer', id: 'st-drawer', hidden: true, 'aria-labelledby': 'st-drawer-title' }),
+      el('p', { class: 'st-sr', id: 'st-live', 'aria-live': 'polite' }));
     setupZoom(svgEl, world);
     nodeLayer.addEventListener('focusin', (e) => {
       const g = e.target.closest('.st-node');
@@ -353,13 +359,159 @@
     const g = root.querySelector(`.st-node[data-id="${id}"]`);
     if (g) g.classList.add('selected');
     highlight(id);
-    if (hooks.onSelect) hooks.onSelect(conceptById()[id], api);
-    else if (g) showTip(g);
+    hideTip();
+    openDrawer(conceptById()[id]);
   }
   function clearSelection() {
     selectedId = null;
     root.querySelectorAll('.st-node.selected').forEach((n) => n.classList.remove('selected'));
     highlight(null);
+  }
+
+  // ── Node drawer ───────────────────────────────────────────────────────
+  // For a locked concept, actions point at the first unmet prerequisite;
+  // if that one is locked too, keep following first unmet prerequisites
+  // down to one the student can actually start.
+  function startableFor(c) {
+    const byId = conceptById();
+    let cur = c;
+    const seen = new Set();
+    while (cur && !cur.available && !cur.mastered && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      const next = cur.prerequisites.map((p) => byId[p]).find((p) => p && !p.mastered);
+      if (!next) break;
+      cur = next;
+    }
+    return cur;
+  }
+
+  function openDrawer(c) {
+    const drawer = root.querySelector('#st-drawer');
+    if (!drawer || !c) return;
+    const byId = conceptById();
+    const hub = hubById()[c.hub];
+    const locked = !c.available && !c.mastered;
+    drawer.textContent = '';
+    const closeBtn = el('button', { type: 'button', class: 'st-drawer-close', 'aria-label': 'Close details' }, '✕');
+    closeBtn.addEventListener('click', () => closeDrawer());
+    const pips = el('div', { class: 'st-drawer-pips', role: 'img', 'aria-label': `${c.pips} of 3 pips` },
+      ...[0, 1, 2].map((i) => el('span', { class: 'st-drawer-pip' + (i < c.pips ? ' on' : '') })));
+    drawer.append(
+      closeBtn,
+      el('p', { class: 'st-drawer-codename' }, (c.codename || c.title).toUpperCase()),
+      el('h3', { class: 'st-drawer-title', id: 'st-drawer-title' }, c.title),
+      c.perk ? el('p', { class: 'st-drawer-perk' }, c.perk) : null,
+      el('p', { class: 'st-drawer-state' }, `${stateMark(c)} ${stateText(c)} · ${hub.name}`),
+      pips,
+      el('p', {}, c.description)
+    );
+    if (c.prerequisites.length) {
+      drawer.append(el('p', { class: 'st-drawer-label' }, 'NEEDS'),
+        el('ul', { class: 'st-drawer-list' }, ...c.prerequisites.map((p) => el('li', {}, `${stateMark(byId[p])} ${byId[p].title}`))));
+    }
+    const target = locked ? startableFor(c) : c;
+    if (locked) {
+      const unmet = c.prerequisites.filter((p) => !byId[p].mastered).map((p) => byId[p].title);
+      drawer.append(el('p', { class: 'st-drawer-locked' }, `Locked: master ${unmet.join(', ')} first.`));
+      if (target && target.id !== c.id) drawer.append(el('p', { class: 'st-drawer-hint' }, `Start with ${target.title}:`));
+    }
+    const actions = el('div', { class: 'st-drawer-actions' });
+    if (target && (target.available || target.mastered)) {
+      if (target.practicable && window.Practice && hooks.onPractice) {
+        const b = el('button', { type: 'button', class: 'st-action' }, locked ? `Practice ${target.title}` : 'Practice this');
+        b.addEventListener('click', () => { close({ keepFocus: true }); hooks.onPractice(target.id); });
+        actions.append(b);
+      }
+      if (hooks.onTeach) {
+        const b = el('button', { type: 'button', class: 'st-action primary' }, locked ? `Ask Nova to teach ${target.title}` : 'Ask Nova to teach this');
+        b.addEventListener('click', () => { close({ keepFocus: true }); hooks.onTeach(target); });
+        actions.append(b);
+      }
+    }
+    if (actions.childNodes.length) drawer.append(actions);
+    drawer.hidden = false;
+    closeBtn.focus({ preventScroll: true });
+  }
+
+  // Returns true if a drawer was open (so Escape closes just the drawer).
+  function closeDrawer(opts) {
+    const drawer = root && root.querySelector('#st-drawer');
+    if (!drawer || drawer.hidden) return false;
+    drawer.hidden = true;
+    const id = selectedId;
+    clearSelection();
+    const g = id && root.querySelector(`.st-node[data-id="${id}"]`);
+    if (g && !(opts && opts.keepFocus)) g.focus({ preventScroll: true });
+    return true;
+  }
+
+  // ── Unlock animation ──────────────────────────────────────────────────
+  // Compares each concept's state with the last state this browser saw
+  // (localStorage) and animates what changed. First visit: just records.
+  const storageKey = () => hooks.storageKey || 'novaSkillTreeSeen';
+  function snapshot() {
+    const s = {};
+    for (const c of data.concepts) s[c.id] = c.mastered ? 'm' : c.available ? 'a' : 'l';
+    return s;
+  }
+  function hubComplete(states, hubId) {
+    const ids = data.concepts.filter((c) => c.hub === hubId).map((c) => c.id);
+    return ids.length > 0 && ids.every((id) => states[id] === 'm');
+  }
+
+  function animateChanges() {
+    let prev = null;
+    try { prev = JSON.parse(localStorage.getItem(storageKey()) || 'null'); } catch (e) { prev = null; }
+    const now = snapshot();
+    try { localStorage.setItem(storageKey(), JSON.stringify(now)); } catch (e) { /* private mode etc. */ }
+    if (!prev || typeof prev !== 'object') return;
+
+    const mastered = data.concepts.filter((c) => now[c.id] === 'm' && prev[c.id] !== 'm').map((c) => c.id);
+    const appeared = data.concepts.filter((c) => now[c.id] === 'a' && prev[c.id] === 'l').map((c) => c.id);
+    const awakened = data.hubs.filter((h) => hubComplete(now, h.id) && !hubComplete(prev, h.id));
+    if (!mastered.length && !appeared.length) return;
+
+    const calm = reducedMotion();
+    const node = (id) => root.querySelector(`.st-node[data-id="${id}"]`);
+    for (const id of mastered) {
+      const g = node(id);
+      if (!g) continue;
+      g.classList.add('st-anim-mastered');
+      if (!calm) svg('rect', { x: -26, y: -26, width: 52, height: 52, class: 'st-burst' }, g);
+    }
+    root.querySelectorAll('.st-edge.lit').forEach((e) => {
+      if (!mastered.includes(e.dataset.from)) return;
+      if (calm || e.classList.contains('cross')) { e.classList.add('st-anim-fade'); return; }
+      const len = Math.hypot(e.x2.baseVal.value - e.x1.baseVal.value, e.y2.baseVal.value - e.y1.baseVal.value);
+      e.style.strokeDasharray = len;
+      e.style.strokeDashoffset = len;
+      e.getBoundingClientRect();
+      e.style.transition = 'stroke-dashoffset 0.9s steps(12) 0.35s';
+      e.style.strokeDashoffset = 0;
+    });
+    for (const id of appeared) { const g = node(id); if (g) g.classList.add('st-anim-appear'); }
+    for (const h of awakened) {
+      const g = node(h.id);
+      if (g) {
+        g.classList.add('st-anim-awaken');
+        if (!calm) svg('rect', { x: -50, y: -50, width: 100, height: 100, class: 'st-burst big' }, g);
+      }
+      const seg = root.querySelector(`.st-core-seg[data-hub="${h.id}"]`);
+      if (seg) seg.classList.add('st-anim-seg');
+    }
+
+    const parts = [];
+    if (mastered.length) parts.push(`${mastered.length} new skill${mastered.length === 1 ? '' : 's'} mastered`);
+    if (appeared.length) parts.push(`${appeared.length} unlocked`);
+    for (const h of awakened) parts.push(`${h.name} awakened`);
+    const live = root.querySelector('#st-live');
+    if (live) live.textContent = parts.join('. ') + '.';
+    if (awakened.length && hooks.celebrate) {
+      const g = node(awakened[0].id);
+      setTimeout(() => hooks.celebrate(g || root.querySelector('#st-counter'), `${awakened.map((h) => h.name).join(' and ')} awakened!`), calm ? 0 : 900);
+    } else if (mastered.length && hooks.onUnlock) {
+      hooks.onUnlock();
+    }
   }
 
   // ── Camera ────────────────────────────────────────────────────────────
@@ -458,7 +610,7 @@
 
   const api = {
     open, close, configure(h) { Object.assign(hooks, h); },
-    clearSelection,
+    clearSelection, closeDrawer,
     get data() { return data; },
     _internals: { chamferPoints, fitTransform, centerOn, render, el, svg, conceptById }
   };

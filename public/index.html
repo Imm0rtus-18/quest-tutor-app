@@ -2832,7 +2832,7 @@ document.addEventListener('visibilitychange', () => {
 // Auto-triggered tutor calls (start_lesson / idle_continue) — no new real
 // user text is sent or rendered, just the flag; failures are silent since
 // there's nothing the student actively asked for.
-async function sendAutoTrigger(trigger) {
+async function sendAutoTrigger(trigger, extraBody) {
   if (awaitingReply) return;
   awaitingReply = true;
   showTyping();
@@ -2850,7 +2850,8 @@ async function sendAutoTrigger(trigger) {
         messages: conversation,
         trigger,
         final: isFinalIdleContinue,
-        conversation_id: activeConversationId
+        conversation_id: activeConversationId,
+        ...(extraBody || {})
       })
     });
     const data = await res.json();
@@ -2871,6 +2872,11 @@ async function sendAutoTrigger(trigger) {
       applyNovaGraph(data.graph);
       playReplyTone();
       flashTabTitle();
+    }
+    if (data.concept_conversation) {
+      const conv = conversations.find(c => c.id === data.concept_conversation.id);
+      if (conv) conv.title = data.concept_conversation.title;
+      renderConversationList();
     }
     applyTopicAdjustment(data.topic_adjustment);
   } catch (err) {
@@ -3036,8 +3042,49 @@ knowledgeMapClose.addEventListener('click', closeKnowledgeMap);
 // The Progress panel's Knowledge Map box opens the skill tree; a
 // "Skill tree | Campaign map" switch on each view hops to the other.
 // All drawing lives in skilltree.js / skilltreeLayout.js.
-function openSkillTree() { window.SkillTree.open(); }
-window.SkillTree.configure({ onCampaign: openKnowledgeMap });
+function openSkillTree() {
+  // Last-seen node states (for the unlock animation) are kept per student.
+  window.SkillTree.configure({ storageKey: 'novaSkillTreeSeen:' + usernameLabel.textContent });
+  window.SkillTree.open();
+}
+
+// "Ask Nova to teach this": a new conversation (made by the normal
+// POST /api/conversations) that the server ties to the concept on the
+// teach_concept trigger. Nova then teaches only that concept there, and
+// that conversation can never move chapter progress.
+async function startConceptLesson(concept) {
+  navigateTo('quest');
+  if (quizActive) { toast('Finish the quiz first.'); return; }
+  if (awaitingReply) { toast("Nova's still replying — one sec."); return; }
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = null;
+  cancelKickoff();
+  try {
+    const res = await fetch('/api/conversations', { method: 'POST' });
+    if (!res.ok) throw new Error('Could not start a new conversation.');
+    const data = await res.json();
+    conversations.unshift(data.conversation);
+    activeConversationId = data.conversation.id;
+    renderConversationList();
+  } catch (err) {
+    toast(err.message || 'Could not start a new conversation.');
+    return;
+  }
+  playClickBlip();
+  conversation = [];
+  messagesEl.innerHTML = '';
+  renderMessage('assistant', 'Skill tree lesson: ' + concept.title + '.');
+  idleContinueCount = 0;
+  await sendAutoTrigger('teach_concept', { concept_id: concept.id });
+}
+
+window.SkillTree.configure({
+  onCampaign: openKnowledgeMap,
+  onPractice: (conceptId) => window.Practice.open({ conceptId }),
+  onTeach: startConceptLesson,
+  onUnlock: playCelebrationJingle,
+  celebrate: (anchorEl, msg) => { celebrateToast(msg); spawnConfetti(anchorEl); }
+});
 knowledgeMapBox.addEventListener('click', openSkillTree);
 knowledgeMapBox.addEventListener('keydown', function(e) {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSkillTree(); }

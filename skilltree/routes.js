@@ -7,6 +7,8 @@ const crypto = require('crypto');
 const { CONCEPTS, CONCEPT_BY_ID } = require('../concepts');
 const { HUBS, HUB_OF_CHAPTER } = require('../hubs');
 const { collectAttempts, buildTree } = require('./state');
+const { FLAVOR } = require('./flavor');
+const { CONCEPT_CHAPTER: PRACTICABLE } = require('../practice/generators');
 
 const DEV_ATTEMPTS_PER_CONCEPT = 3;
 
@@ -34,7 +36,13 @@ function mountSkilltree(app, { pool, requireAuth, curriculum, symbols = {} }) {
       currentChapterId
     });
     // Topic symbol from the Knowledge Map where one exists, else the hub's.
-    for (const n of tree.concepts) n.symbol = symbols[n.chapterId] || hubSymbol[n.hub];
+    // Cosmetic codename/perk, and whether the Practice view has a
+    // generator for this concept (the drawer hides "Practice this" if not).
+    for (const n of tree.concepts) {
+      n.symbol = symbols[n.chapterId] || hubSymbol[n.hub];
+      [n.codename, n.perk] = FLAVOR[n.id] || [n.title, ''];
+      n.practicable = !!PRACTICABLE[n.id];
+    }
     return tree;
   }
 
