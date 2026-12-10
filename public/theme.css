@@ -1,0 +1,105 @@
+/* Design tokens for every page (index.html, parent.html). Loaded before
+   all other stylesheets. Light values on :root, dark on
+   :root[data-theme="dark"]; the theme attribute is set by the inline head
+   script on each page.
+
+   Semantic tokens are the source of truth. The older names further down
+   (--bg-panel, --text, --border, …) are aliases so existing rules keep
+   working; new rules should use the semantic names.
+
+   Contrast for every text/UI pair is checked by tools/contrast.js. */
+
+:root{
+  /* ── Surfaces ── */
+  --bg:#F4F0E8;
+  --surface:#FFFEFB;
+  --surface-raised:#FFFFFF;
+  --surface-sunken:#ECE6DA;
+
+  /* ── Ink and lines ── */
+  --ink:#1F1D1A;
+  --ink-muted:#5F5A52;
+  --line:#CFC7B8;          /* 1px hairlines between nested elements (decorative) */
+  --line-strong:#1F1D1A;   /* 2px borders of main containers and controls */
+
+  /* ── Accent: primary action, current item, key progress only ── */
+  --accent:#D8362A;        /* fill */
+  --accent-ink:#FFFFFF;    /* text on an accent fill */
+  --accent-text:#B8281D;   /* accent as text or icon on a surface */
+
+  /* ── Status ── */
+  --success:#2F7D3A;
+  --success-text:#23652D;
+  --warning:#E0A526;
+  --warning-text:#7A5200;
+  --danger:#D8362A;
+  --danger-text:#B8281D;
+  --focus:#1F5FBF;
+
+  /* ── Scales ── */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+  --space-7:48px;
+  --border-width:2px;      /* main containers */
+  --hairline:1px;          /* nested elements */
+  --radius:0px;
+  /* Static containers get no shadow; a hard offset shadow is only for
+     interactive and primary elements, reduced when pressed. */
+  --shadow-none:none;
+  --shadow-interactive:3px 3px 0 var(--line-strong);
+  --shadow-pressed:1px 1px 0 var(--line-strong);
+
+  /* ── Aliases for the older variable names ── */
+  --bg-panel:var(--surface);
+  --bg-panel-alt:var(--surface-sunken);
+  --accent-soft:rgba(216,54,42,0.14);
+  --math:var(--accent);
+  --science:var(--ink-muted);
+  --reading:var(--ink-muted);
+  --text:var(--ink);
+  --text-muted:var(--ink-muted);
+  --muted:var(--ink-muted);
+  --border:var(--line-strong);
+  --error:var(--danger-text);
+  --shadow:4px 4px 0 var(--border), 8px 8px 0 rgba(31,29,26,0.15);
+  --shadow-sm:3px 3px 0 var(--border), 6px 6px 0 rgba(31,29,26,0.15);
+  --shadow-xs:2px 2px 0 var(--border), 4px 4px 0 rgba(31,29,26,0.15);
+  --shadow-accent-xs:2px 2px 0 var(--accent), 4px 4px 0 rgba(216,54,42,0.15);
+}
+
+/* Dark: neutral charcoal (no blue or purple tint), never pure black,
+   off-white ink. Hierarchy comes from surface steps, not saturated fills;
+   selected states use a surface step plus a 2px accent indicator. */
+:root[data-theme="dark"]{
+  --bg:#141516;
+  --surface:#1C1D1F;
+  --surface-raised:#26282B;
+  --surface-sunken:#101112;
+
+  --ink:#ECEAE4;
+  --ink-muted:#A1A6AD;
+  --line:#3A3D41;
+  --line-strong:#80868E;
+
+  --accent:#D8362A;
+  --accent-ink:#FFFFFF;
+  --accent-text:#F2685D;
+
+  --success:#4FB35D;
+  --success-text:#6CC879;
+  --warning:#E8B84A;
+  --warning-text:#E8B84A;
+  --danger:#D8362A;
+  --danger-text:#F2685D;
+  --focus:#7AB0FF;
+
+  --accent-soft:rgba(216,54,42,0.25);
+  --shadow:4px 4px 0 var(--border), 8px 8px 0 rgba(0,0,0,0.4);
+  --shadow-sm:3px 3px 0 var(--border), 6px 6px 0 rgba(0,0,0,0.4);
+  --shadow-xs:2px 2px 0 var(--border), 4px 4px 0 rgba(0,0,0,0.4);
+  --shadow-accent-xs:2px 2px 0 var(--accent), 4px 4px 0 rgba(216,54,42,0.25);
+}

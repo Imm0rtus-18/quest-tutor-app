@@ -1,48 +1,11 @@
+  /* Colors, shadows and radius now come from theme.css (semantic tokens
+     plus aliases for these older names). */
   :root{
-    --bg:#F2ECE0;
-    --bg-panel:#FAF6EF;
-    --bg-panel-alt:#EDE5D4;
-    --accent:#D8362A;
-    --accent-soft:rgba(216,54,42,0.14);
-    --accent-ink:#FAF6EF;
-    --math:#D8362A;
-    --science:#9B9B9B;
-    --reading:#9B9B9B;
-    --text:#1A1A1A;
-    --text-muted:#5C5C5C;
-    --muted:#9B9B9B;
-    --border:#1A1A1A;
-    --error:#D8362A;
-    --radius:0px;
-    --shadow:4px 4px 0 var(--border), 8px 8px 0 rgba(26,26,26,0.15);
-    --shadow-sm:3px 3px 0 var(--border), 6px 6px 0 rgba(26,26,26,0.15);
-    --shadow-xs:2px 2px 0 var(--border), 4px 4px 0 rgba(26,26,26,0.15);
-    --shadow-accent-xs:2px 2px 0 var(--accent), 4px 4px 0 rgba(216,54,42,0.15);
     --font-display:'Press Start 2P', system-ui, sans-serif;
     --font-body:'Silkscreen', system-ui, sans-serif;
     --font-mono:'Silkscreen', monospace;
   }
 
-  /* Dark mode — same tokens, swapped values only (no layout/shadow-shape
-     changes). Structure takes inspiration from Discord (dark charcoal, not
-     pure black; panels one step lighter than the page for layering), but
-     the red accent is identical in both modes, and borders/shadows flip to
-     a light tone instead of disappearing against the dark backgrounds —
-     hard block shadows stay a real visible design feature, not just
-     structurally present. */
-  :root[data-theme="dark"]{
-    --bg:#1E1F22;
-    --bg-panel:#2B2D31;
-    --bg-panel-alt:#35373C;
-    --accent-soft:rgba(216,54,42,0.25);
-    --text:#EDE6D8;
-    --text-muted:#A39C8E;
-    --border:#EDE6D8;
-    --shadow:4px 4px 0 var(--border), 8px 8px 0 rgba(0,0,0,0.4);
-    --shadow-sm:3px 3px 0 var(--border), 6px 6px 0 rgba(0,0,0,0.4);
-    --shadow-xs:2px 2px 0 var(--border), 4px 4px 0 rgba(0,0,0,0.4);
-    --shadow-accent-xs:2px 2px 0 var(--accent), 4px 4px 0 rgba(216,54,42,0.25);
-  }
 
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;height:100%;}
