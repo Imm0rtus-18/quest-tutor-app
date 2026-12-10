@@ -10,7 +10,8 @@ const { collectAttempts, buildTree } = require('./state');
 
 const DEV_ATTEMPTS_PER_CONCEPT = 3;
 
-function mountSkilltree(app, { pool, requireAuth, curriculum }) {
+function mountSkilltree(app, { pool, requireAuth, curriculum, symbols = {} }) {
+  const hubSymbol = Object.fromEntries(HUBS.map((h) => [h.id, h.symbol]));
   async function loadTree(userId) {
     const { rows: prog } = await pool.query(
       'SELECT subject_level, current_topic_index FROM user_progress WHERE user_id = $1', [userId]
@@ -24,7 +25,7 @@ function mountSkilltree(app, { pool, requireAuth, curriculum }) {
     const { rows: practiceRows } = await pool.query(
       'SELECT concept_id, correct, created_at FROM practice_attempts WHERE user_id = $1 ORDER BY created_at, id', [userId]
     );
-    return buildTree({
+    const tree = buildTree({
       concepts: CONCEPTS,
       hubs: HUBS,
       hubOfChapter: HUB_OF_CHAPTER,
@@ -32,6 +33,9 @@ function mountSkilltree(app, { pool, requireAuth, curriculum }) {
       subjectLevel: p.subject_level || null,
       currentChapterId
     });
+    // Topic symbol from the Knowledge Map where one exists, else the hub's.
+    for (const n of tree.concepts) n.symbol = symbols[n.chapterId] || hubSymbol[n.hub];
+    return tree;
   }
 
   app.get('/api/skilltree', requireAuth, async (req, res) => {

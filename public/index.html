@@ -27,6 +27,9 @@
 <script src="battle.js"></script>
 <link rel="stylesheet" href="practice.css">
 <script src="practice.js"></script>
+<link rel="stylesheet" href="skilltree.css">
+<script src="skilltreeLayout.js"></script>
+<script src="skilltree.js"></script>
 <style>
   :root{
     --bg:#F2ECE0;
@@ -1184,6 +1187,10 @@
   <div class="km-view">
     <div class="km-view-header">
       <p class="km-view-title">Knowledge Map</p>
+      <div class="st-switch" role="group" aria-label="Map view">
+        <button type="button" aria-pressed="false" id="knowledgeMapToSkillTree">Skill tree</button>
+        <button type="button" aria-pressed="true">Campaign map</button>
+      </div>
       <button class="km-view-close" id="knowledgeMapClose" type="button" aria-label="Close">✕ Close</button>
     </div>
     <div class="km-view-canvas" id="knowledgeMapBody"></div>
@@ -1372,7 +1379,7 @@
             <p class="mastery-score"><span id="masteryScore">0</span><span class="mastery-denom"> / 100</span></p>
             <p class="mastery-inputs" id="masteryInputs">Completion 0 · Progress 0 · Engagement 0 · Mastery 0</p>
           </div>
-          <div class="knowledge-map" id="knowledgeMapBox" role="button" tabindex="0" aria-label="Knowledge map: Reading, Science, then Math — click for the full map">
+          <div class="knowledge-map" id="knowledgeMapBox" role="button" tabindex="0" aria-label="Knowledge map: open the skill tree">
             <p class="knowledge-map-label">Knowledge Map</p>
             <div class="km-path">
               <div class="km-node reading">
@@ -3023,11 +3030,22 @@ function closeKnowledgeMap() {
   window.KnowledgeMapWorld.destroy();
 }
 
-knowledgeMapBox.addEventListener('click', openKnowledgeMap);
-knowledgeMapBox.addEventListener('keydown', function(e) {
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openKnowledgeMap(); }
-});
 knowledgeMapClose.addEventListener('click', closeKnowledgeMap);
+
+// ── Skill tree (concept-level map) ──────────────────────────────────
+// The Progress panel's Knowledge Map box opens the skill tree; a
+// "Skill tree | Campaign map" switch on each view hops to the other.
+// All drawing lives in skilltree.js / skilltreeLayout.js.
+function openSkillTree() { window.SkillTree.open(); }
+window.SkillTree.configure({ onCampaign: openKnowledgeMap });
+knowledgeMapBox.addEventListener('click', openSkillTree);
+knowledgeMapBox.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSkillTree(); }
+});
+document.getElementById('knowledgeMapToSkillTree').addEventListener('click', () => {
+  closeKnowledgeMap();
+  openSkillTree();
+});
 
 // Practice view lives entirely in practice.js/practice.css.
 document.getElementById('practiceBtn').addEventListener('click', () => window.Practice.open());

@@ -1733,7 +1733,7 @@ const practice = mountPractice(app, {
   curriculum: CURRICULUM
 });
 
-const skilltree = mountSkilltree(app, { pool, requireAuth, curriculum: CURRICULUM });
+const skilltree = mountSkilltree(app, { pool, requireAuth, curriculum: CURRICULUM, symbols: NODE_SYMBOLS });
 
 // ---------------------------------------------------------------------------
 // Tutor route
