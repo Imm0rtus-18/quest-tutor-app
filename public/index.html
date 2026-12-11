@@ -50,6 +50,7 @@
 <script src="skilltreeLayout.js"></script>
 <script src="skilltree.js"></script>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app-refresh.css">
 </head>
 <body>
 
@@ -300,12 +301,12 @@
             <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
             <p class="xp-caption" id="xpCaption">0 / 200 XP</p>
           </div>
-          <div class="mastery-card">
+          <div class="mastery-card" hidden>
             <p class="mastery-label">Mastery Score</p>
             <p class="mastery-score"><span id="masteryScore">0</span><span class="mastery-denom"> / 100</span></p>
             <p class="mastery-inputs" id="masteryInputs">Completion 0 · Progress 0 · Engagement 0 · Mastery 0</p>
           </div>
-          <div class="knowledge-map" id="knowledgeMapBox" role="button" tabindex="0" aria-label="Knowledge map: open the skill tree">
+          <div class="knowledge-map" id="knowledgeMapBox" hidden role="button" tabindex="0" aria-label="Knowledge map: open the skill tree">
             <p class="knowledge-map-label">Knowledge Map</p>
             <div class="km-path">
               <div class="km-node reading">
@@ -326,14 +327,17 @@
             </div>
             <p class="knowledge-map-hint">View full map →</p>
           </div>
-          <div class="mini-stat"><span class="subject-dot reading"></span>Reading<strong>Grade 5</strong></div>
-          <div class="mini-stat"><span class="subject-dot science"></span>Science<strong>Grade 8</strong></div>
+          <div class="mini-stat" hidden><span class="subject-dot reading"></span>Reading<strong>Grade 5</strong></div>
+          <div class="mini-stat" hidden><span class="subject-dot science"></span>Science<strong>Grade 8</strong></div>
           <div class="streak">🔥 <strong id="streakCount">0</strong> day streak</div>
-          <p class="badges-title">Badges</p>
-          <div class="badges" id="badgesRow">
+          <p class="progress-line" id="progressSkills" hidden>Skills mastered <strong id="progressSkillsCount"></strong></p>
+          <p class="progress-line" id="progressPick" hidden>Nova's pick: <span id="progressPickTitle"></span></p>
+          <button class="memory-btn progress-btn" id="skillTreeBtn" type="button">Skill tree</button>
+          <p class="badges-title" hidden>Badges</p>
+          <div class="badges" id="badgesRow" hidden>
           </div>
-          <p class="visible-note">Visible to parent and teacher</p>
-          <button class="memory-btn" id="memoryBtn" type="button">View full memory</button>
+          <p class="visible-note" hidden>Visible to parent and teacher</p>
+          <button class="memory-btn" id="memoryBtn" type="button">Parent portal</button>
         </div>
       </aside>
 
@@ -833,6 +837,7 @@ async function onLoggedIn(username) {
   xp = prog.xp; level = prog.level;
   xpCapValue = prog.xp_cap || computeXpCap(level);
   streakCount.textContent = prog.streak;
+  refreshProgressSkills();
   lessonTopics = prog.topics || [];
   currentTopicIndex = prog.current_topic_index || 0;
   currentTopicObj = prog.current_topic || null;
@@ -2011,6 +2016,30 @@ window.SkillTree.configure({
   onUnlock: playCelebrationJingle,
   celebrate: (anchorEl, msg) => { celebrateToast(msg); spawnConfetti(anchorEl); }
 });
+
+// Progress panel: real numbers from GET /api/skilltree ("Skills mastered"
+// and Nova's pick). Runs when the main app shows and whenever the skill
+// tree closes. If the request fails, both lines stay hidden rather than
+// showing zeros.
+async function refreshProgressSkills() {
+  const skillsLine = document.getElementById('progressSkills');
+  const pickLine = document.getElementById('progressPick');
+  try {
+    const res = await fetch('/api/skilltree');
+    if (!res.ok) throw new Error('Skill tree unavailable.');
+    const data = await res.json();
+    document.getElementById('progressSkillsCount').textContent = data.totals.mastered + ' / ' + data.totals.total;
+    skillsLine.hidden = false;
+    const pick = (data.concepts || []).find(c => c.id === data.recommended);
+    if (pick) document.getElementById('progressPickTitle').textContent = pick.title;
+    pickLine.hidden = !pick;
+  } catch (err) {
+    skillsLine.hidden = true;
+    pickLine.hidden = true;
+  }
+}
+window.SkillTree.configure({ onClose: refreshProgressSkills });
+document.getElementById('skillTreeBtn').addEventListener('click', openSkillTree);
 knowledgeMapBox.addEventListener('click', openSkillTree);
 knowledgeMapBox.addEventListener('keydown', function(e) {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSkillTree(); }

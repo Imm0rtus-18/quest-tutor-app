@@ -1,0 +1,186 @@
+/* UI refresh, Stage B — main app (header, level track, chat, Progress
+   panel). Loaded right after app.css and overrides it; style only. Uses
+   the semantic tokens from theme.css. Panel sizing, the fluid layout,
+   Desmos layout and all canvas art are untouched.
+
+   Type: --font-pixel for the brand, headings, buttons, tabs and short
+   labels; --font-body (Atkinson Hyperlegible) for anything people read. */
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+.view .panel{font-size:16px;line-height:1.55;}
+
+/* Hidden stubs must stay hidden even where app.css sets a display. */
+.panel-progress [hidden]{display:none !important;}
+
+/* Visible keyboard focus everywhere in the main app. */
+.app-header :focus-visible,
+.page-nav :focus-visible,
+.view :focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+
+/* ── B2: header and navigation ─────────────────────────────────────── */
+.nova-mark{border:var(--border-width) solid var(--line-strong);box-shadow:none;}
+.eyebrow{letter-spacing:0;}
+.scope-tag{border:0;padding:4px 8px;}
+.username-label{font-family:var(--font-body);font-size:15px;color:var(--ink-muted);}
+.icon-toggle,
+.logout-btn{
+  background:transparent;color:var(--ink-muted);
+  border:var(--hairline) solid var(--line);box-shadow:none;
+}
+.icon-toggle:hover,
+.logout-btn:hover{background:var(--surface);color:var(--ink);border-color:var(--line-strong);}
+.icon-toggle:active,
+.logout-btn:active{transform:none;box-shadow:none;}
+
+.page-nav{
+  background:transparent;border:0;padding:0;gap:var(--space-2);
+  border-bottom:var(--hairline) solid var(--line);width:100%;
+}
+.nav-btn{
+  padding:12px 6px 10px;margin-bottom:-1px;
+  border-bottom:var(--border-width) solid transparent;color:var(--ink-muted);
+}
+.nav-btn:hover{color:var(--ink);background:transparent;}
+.nav-btn.active{background:transparent;color:var(--ink);border-bottom-color:var(--accent);}
+.nav-count{background:var(--surface-sunken);color:var(--ink-muted);}
+.nav-btn.active .nav-count{background:var(--surface-sunken);}
+
+/* Static containers: one 2px border, no heavy shadow. */
+.view .panel{border:var(--border-width) solid var(--line-strong);box-shadow:none;}
+.panel-title{color:var(--ink-muted);}
+.panel-title::after{height:2px;}
+
+/* ── B3: level track (compact list) ────────────────────────────────── */
+.path .path-line{height:6px;width:2px;background:var(--line);}
+.node{
+  background:transparent;border:0;border-left:var(--border-width) solid transparent;
+  box-shadow:none;padding:var(--space-2) var(--space-3);
+}
+.node:hover{background:var(--surface-sunken);}
+.node .node-label{font-family:var(--font-body);font-size:15px;line-height:1.35;}
+.node .node-label small{font-size:13px;color:var(--ink-muted);}
+.node.active{
+  background:var(--surface-raised);border-left-color:var(--accent);box-shadow:none;
+}
+.node.active .node-label{font-weight:700;}
+.node.completed{opacity:1;background:transparent;}
+.node.locked{opacity:1;color:var(--ink-muted);}
+.node.locked .node-label{color:var(--ink-muted);}
+.node.locked .node-icon{opacity:0.55;}
+.node.locked:hover{opacity:1;}
+.soon-tag,
+.done-tag{border:var(--hairline) solid var(--line-strong);background:transparent;color:var(--ink-muted);}
+.node.locked .soon-tag::before{content:'🔒 ';}
+.done-tag{color:var(--success-text);border-color:var(--success);}
+
+/* Lesson map: state by icon and weight, not color alone. */
+.lesson-map-summary{color:var(--ink);}
+.lesson-node{
+  background:transparent;border:0;border-left:var(--border-width) solid transparent;
+  box-shadow:none;padding:6px var(--space-3);justify-content:flex-start;
+}
+.lesson-node-label{font-family:var(--font-body);font-size:15px;line-height:1.35;color:var(--ink);}
+.lesson-node::before{flex:none;width:1.2em;font-family:var(--font-body);font-weight:700;text-align:center;}
+.lesson-node.completed{opacity:1;background:transparent;}
+.lesson-node.completed::before{content:'✓';color:var(--success-text);}
+.lesson-node.active{background:var(--surface-raised);border-left-color:var(--accent);box-shadow:none;}
+.lesson-node.active::before{content:'▸';color:var(--accent-text);}
+.lesson-node.active .lesson-node-label{font-weight:700;}
+.lesson-node.upcoming{opacity:1;}
+.lesson-node.upcoming::before{content:'○';color:var(--ink-muted);}
+.lesson-node.upcoming .lesson-node-label{color:var(--ink-muted);}
+.lesson-map-empty{font-family:var(--font-body);font-size:15px;}
+.graph-notice{font-family:var(--font-body);font-size:15px;line-height:1.5;}
+
+/* ── B3: chat ──────────────────────────────────────────────────────── */
+.chat-header{border-bottom:var(--hairline) solid var(--line);}
+.nova-avatar{border:var(--border-width) solid var(--line-strong);box-shadow:none;}
+.chat-sub{font-family:var(--font-body);font-size:14px;color:var(--ink-muted);}
+.reset-btn{border-color:var(--line-strong);background:var(--surface);color:var(--ink);}
+.reset-btn:hover{background:var(--surface-sunken);}
+
+.conv-tabs{
+  gap:var(--space-4);padding:0 var(--space-4);
+  background:transparent;border-bottom:var(--hairline) solid var(--line);
+  scrollbar-width:thin;
+}
+.conv-tab{
+  background:transparent;border:0;border-bottom:var(--border-width) solid transparent;
+  padding:10px 0 8px;margin-bottom:-1px;
+  font-family:var(--font-body);font-size:14px;color:var(--ink-muted);
+}
+.conv-tab:hover{background:transparent;color:var(--ink);}
+.conv-tab.active{background:transparent;color:var(--ink);border-color:transparent;border-bottom-color:var(--accent);font-weight:700;}
+
+/* Student bubble: surface-raised in dark; in light, raised and surface are
+   both near-white, so the sunken step is used to keep the two distinct. */
+.chat-panel{--bubble-user:var(--surface-sunken);}
+:root[data-theme="dark"] .chat-panel{--bubble-user:var(--surface-raised);}
+
+.bubble{
+  max-width:min(78%, 70ch);
+  font-family:var(--font-body);font-size:16px;line-height:1.55;
+  border:var(--border-width) solid var(--line-strong);box-shadow:none;
+}
+.bubble.assistant{background:var(--surface);box-shadow:none;}
+.bubble.assistant::before{border-right-color:var(--surface);}
+.bubble.user{background:var(--bubble-user);box-shadow:none;}
+.bubble.user::before{border-left-color:var(--bubble-user);}
+.bubble.assistant::after{border-right-color:var(--line-strong);}
+.bubble.user::after{border-left-color:var(--line-strong);}
+.bubble.error{background:var(--surface);border-color:var(--danger);color:var(--danger-text);}
+.bubble.typing span{background:var(--ink-muted);}
+
+.video-card{
+  max-width:min(78%, 70ch);background:var(--surface);
+  border:var(--border-width) solid var(--line-strong);box-shadow:none;
+}
+.video-card:hover{background:var(--surface-sunken);}
+.video-card-thumb,
+.video-card-thumb-fallback{border:var(--hairline) solid var(--line-strong);}
+.video-card-title{font-family:var(--font-body);font-size:15px;}
+
+.composer{border-top:var(--hairline) solid var(--line);}
+.composer textarea{
+  background:var(--surface);border:var(--border-width) solid var(--line-strong);
+  font-family:var(--font-body);font-size:16px;line-height:1.5;color:var(--ink);
+  padding:7px 14px; /* 2px border + 7px + 24px line + 7px + 2px = the 44px minimum, so no scrollbar */
+}
+.composer textarea::placeholder{color:var(--ink-muted);}
+.composer textarea:focus{outline:2px solid var(--focus);outline-offset:2px;}
+/* The one primary pixel button on the screen. */
+.composer button{
+  border:var(--border-width) solid var(--line-strong);
+  background:var(--accent);color:var(--accent-ink);
+  box-shadow:var(--shadow-interactive);
+}
+.composer button:active{box-shadow:var(--shadow-pressed);transform:translate(2px,2px);}
+
+/* Toasts and the graph toggle use the same system. */
+.toast{
+  border:var(--border-width) solid var(--line-strong);box-shadow:var(--shadow-interactive);
+  background:var(--surface);color:var(--ink);
+  font-family:var(--font-body);font-size:15px;
+}
+
+/* ── B4: Progress panel ────────────────────────────────────────────── */
+.xp-card{background:transparent;border:0;padding:0;}
+.streak{font-family:var(--font-body);font-size:16px;margin:var(--space-4) 0 var(--space-2);}
+.progress-line{
+  font-family:var(--font-body);font-size:15px;line-height:1.45;color:var(--ink);
+  margin:0 0 var(--space-2);
+}
+.progress-line strong{font-weight:700;}
+#progressPickTitle{font-weight:700;color:var(--accent-text);}
+.panel-progress .memory-btn{
+  display:block;width:100%;margin-top:var(--space-3);
+  border:var(--border-width) solid var(--line-strong);background:var(--surface);color:var(--ink);
+  box-shadow:var(--shadow-interactive);
+}
+.panel-progress .memory-btn:hover{background:var(--surface-sunken);}
+.panel-progress .memory-btn:active{box-shadow:var(--shadow-pressed);transform:translate(2px,2px);}
+
+@media (prefers-reduced-motion:reduce){
+  .composer button:active,
+  .panel-progress .memory-btn:active{transform:none;}
+}
