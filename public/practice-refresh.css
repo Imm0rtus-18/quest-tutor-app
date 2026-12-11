@@ -1,0 +1,68 @@
+/* UI refresh, Stage C1 — Practice view. Loaded right after practice.css
+   and overrides it; style only, tokens from theme.css. Math (prompts,
+   options, inputs, work log, spot-the-mistake lines) keeps practice.css's
+   monospace face so variables keep their case; prose switches to the
+   readable --font-body. */
+
+.pr-overlay{font-family:var(--font-body);font-size:16px;line-height:1.55;}
+.pr-overlay :focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+
+/* Header and tabs: underline tabs, no filled block. */
+.pr-header{border-bottom:var(--border-width) solid var(--line-strong);background:var(--surface);}
+.pr-tabs{background:transparent;border:0;padding:0;gap:var(--space-4);}
+.pr-tab{padding:10px 2px 8px;border-bottom:var(--border-width) solid transparent;color:var(--ink-muted);}
+.pr-tab:hover:not(:disabled){color:var(--ink);}
+.pr-tab[aria-selected="true"]{background:transparent;color:var(--ink);border-bottom-color:var(--accent);}
+.pr-close{border:var(--hairline) solid var(--line);box-shadow:none;background:transparent;color:var(--ink-muted);}
+.pr-close:hover{border-color:var(--line-strong);color:var(--ink);background:var(--surface);}
+
+/* Concept picker and form controls. */
+.pr-label,
+.pr-mode legend{color:var(--ink-muted);}
+.pr-select,
+.pr-input{background:var(--surface);border:var(--border-width) solid var(--line-strong);}
+.pr-select:focus,
+.pr-input:focus{border-color:var(--line-strong);outline:2px solid var(--focus);outline-offset:2px;}
+.pr-mode label{border:var(--border-width) solid var(--line-strong);background:var(--surface);font-size:15px;}
+.pr-mode label:has(input:checked){background:var(--surface-raised);box-shadow:inset 0 -2px 0 var(--accent);font-weight:700;}
+
+/* Problem cards: static containers, no shadow. */
+.pr-card{border:var(--border-width) solid var(--line-strong);box-shadow:none;}
+.pr-progress{color:var(--ink-muted);}
+
+/* Answer buttons: interactive shadow with a pressed state. */
+.pr-option,
+.pr-btn{background:var(--surface);border:var(--border-width) solid var(--line-strong);box-shadow:var(--shadow-interactive);}
+.pr-option:hover:not(:disabled),
+.pr-btn:hover:not(:disabled){background:var(--surface-sunken);}
+.pr-option:active:not(:disabled),
+.pr-btn:active:not(:disabled){box-shadow:var(--shadow-pressed);}
+.pr-btn.primary{background:var(--accent);color:var(--accent-ink);}
+/* Feedback states: a mark as well as a color. */
+.pr-option.is-correct{border-color:var(--success);background:var(--surface-raised);box-shadow:inset 4px 0 0 var(--success);}
+.pr-option.is-correct::after{content:' ✓';color:var(--success-text);font-weight:700;}
+.pr-option.is-wrong{border-color:var(--danger);background:var(--surface-raised);box-shadow:inset 4px 0 0 var(--danger);}
+.pr-option.is-wrong::after{content:' ✗';color:var(--danger-text);font-weight:700;}
+
+.pr-result{background:var(--surface-sunken);border-left-width:4px;}
+.pr-result.bad{border-left-color:var(--danger);}
+.pr-nova{border:var(--hairline) solid var(--line-strong);border-left:4px solid var(--accent);background:var(--surface);}
+.pr-nova-name{color:var(--accent-text);}
+.pr-error,
+.pr-step-feedback.bad{color:var(--danger-text);}
+.pr-muted{color:var(--ink-muted);}
+
+/* Work log and spot-the-mistake lines. */
+.pr-log li{border-bottom:var(--hairline) solid var(--line);}
+.pr-line{background:var(--surface);border:var(--border-width) solid var(--line-strong);}
+.pr-line:hover:not(:disabled){background:var(--surface-sunken);}
+.pr-line .pr-num{color:var(--ink-muted);}
+.pr-line.is-error{border-color:var(--danger);background:var(--surface-raised);box-shadow:inset 4px 0 0 var(--danger);}
+.pr-line.is-error::after{content:'✗';margin-left:auto;color:var(--danger-text);font-family:var(--font-body);font-weight:700;}
+.pr-line.is-picked{outline:2px dashed var(--ink);}
+.pr-compare div{border:var(--hairline) solid var(--line-strong);background:var(--surface);}
+
+@media (prefers-reduced-motion:reduce){
+  .pr-option:active:not(:disabled),
+  .pr-btn:active:not(:disabled){box-shadow:var(--shadow-interactive);}
+}
